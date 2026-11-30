@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÜLKEM YANIMDA | Türkçe Günlüğüm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF3E4;
+    --paper-line: rgba(31,45,61,0.10);
+    --ink:#1F2D3D;
+    --ink-soft:#5B6B7A;
+    --rust:#B8571F;
+    --rust-soft:#E7CBB3;
+    --card:#FFFDF7;
+    --radius:10px;
+
+    /* age-group colors, shared with Günde 5 Dakika */
+    --tohum:#7C9A5C; --tohum-soft:#E7EEDD;
+    --filiz:#3D9285; --filiz-soft:#DDEEEA;
+    --fidan:#C98A2E; --fidan-soft:#F3E6CC;
+    --cinar:#33526E; --cinar-soft:#DCE5EC;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter', sans-serif;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px;}
+
+  /* NAV */
+  header.site{
+    position:sticky; top:0; z-index:20;
+    background:rgba(250,243,228,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1100px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; text-decoration:none;
+  }
+  .logo img{height:34px; display:block;}
+  nav.links{display:flex; gap:28px; font-size:0.92rem;}
+  nav.links a{ text-decoration:none; color:var(--ink-soft); padding-bottom:4px; border-bottom:2px solid transparent; }
+  nav.links a.active{color:var(--ink); border-color:var(--rust); font-weight:600;}
+  nav.links a:hover{color:var(--ink);}
+  @media (max-width:640px){ nav.links{gap:16px; font-size:0.82rem;} }
+
+  /* WEEK HEADER */
+  .week-header{
+    margin:36px 0 28px; padding:44px 32px 40px; border-radius:22px;
+    position:relative; overflow:hidden; color:#fff;
+    background:linear-gradient(120deg, var(--tohum) 0%, var(--filiz) 34%, var(--fidan) 68%, var(--cinar) 100%);
+    box-shadow:0 14px 34px rgba(31,45,61,0.18);
+  }
+  .week-header::before, .week-header::after{
+    content:""; position:absolute; border-radius:50%;
+    background:rgba(255,255,255,0.14); pointer-events:none;
+  }
+  .week-header::before{width:260px; height:260px; top:-120px; right:-60px;}
+  .week-header::after{width:160px; height:160px; bottom:-90px; right:180px; background:rgba(255,255,255,0.10);}
+  .week-header > *{position:relative; z-index:1;}
+  .letter-deco{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
+  .letter-deco span{
+    position:absolute; font-family:'Fraunces', serif; font-weight:700;
+    color:rgba(255,255,255,0.16); line-height:1; user-select:none;
+  }
+  .letter-deco span:nth-child(1){font-size:170px; top:-46px; left:-14px; transform:rotate(-9deg);}
+  .letter-deco span:nth-child(2){font-size:120px; bottom:-38px; left:26%; transform:rotate(7deg);}
+  .letter-deco span:nth-child(3){font-size:150px; top:-20px; right:14%; transform:rotate(11deg);}
+  .letter-deco span:nth-child(4){font-size:100px; bottom:-24px; right:-10px; transform:rotate(-13deg);}
+  .kicker{
+    display:inline-block; color:#fff; font-weight:700; font-size:0.8rem;
+    letter-spacing:0.06em; text-transform:uppercase; margin-bottom:14px;
+    background:rgba(255,255,255,0.18); padding:6px 14px; border-radius:999px;
+  }
+  .week-nav{ display:flex; align-items:center; gap:14px; margin:0 0 10px; }
+  .week-nav button{
+    width:42px; height:42px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.6);
+    background:rgba(255,255,255,0.16); color:#fff; cursor:pointer; font-size:1.15rem;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(2px);
+    transition:background .15s, transform .12s, box-shadow .15s, color .15s;
+  }
+  .week-nav button:not(:disabled):hover{background:#fff; color:var(--fidan); box-shadow:0 4px 14px rgba(0,0,0,0.2); transform:translateY(-1px);}
+  .week-nav button:not(:disabled):active{transform:scale(0.88);}
+  .week-nav button:disabled{opacity:0.3; cursor:not-allowed; box-shadow:none;}
+  .week-fade{transition:opacity .18s ease, transform .18s ease;}
+  .week-fade.is-switching{opacity:0; transform:translateY(5px);}
+  h1{
+    font-family:'Fraunces', serif; font-weight:600; color:#fff;
+    font-size:clamp(1.9rem, 3.6vw, 2.6rem); line-height:1.16; margin:0; max-width:20ch;
+    text-shadow:0 1px 12px rgba(0,0,0,0.12);
+  }
+  .lede{font-size:1.02rem; color:rgba(255,255,255,0.92); max-width:60ch; line-height:1.6; margin:14px 0 0;}
+
+  /* CARDS */
+  .cards{display:flex; flex-direction:column; gap:16px; margin:32px 0 24px;}
+
+  .card{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius);
+    display:flex; position:relative;
+    box-shadow:0 1px 2px rgba(31,45,61,0.04);
+    transition:box-shadow .2s, transform .2s;
+  }
+  .card:hover{box-shadow:0 10px 24px rgba(31,45,61,0.10); transform:translateY(-1px);}
+  .card:has(.materials-wrap.open){z-index:15;}
+
+  .card-tools{
+    position:absolute; top:10px; right:12px; display:flex; gap:6px;
+    opacity:0; transition:opacity .15s; z-index:5;
+  }
+  .card:hover .card-tools{opacity:1;}
+  .card-tools button{
+    width:28px; height:28px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,0.9); color:var(--ink-soft); font-size:0.85rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 1px 3px rgba(31,45,61,0.15);
+  }
+  .card-tools button:hover{background:#fff; color:var(--ink);}
+  .card-tools button.delete:hover{color:#B8271F;}
+
+  .badge-col{
+    flex:0 0 168px; display:flex; flex-direction:column; justify-content:center;
+    align-items:flex-start; gap:4px; padding:18px 18px; color:#fff;
+    background-image:linear-gradient(160deg, rgba(255,255,255,0.16), transparent 60%);
+    border-radius:var(--radius) 0 0 var(--radius);
+  }
+  .badge-col .age{font-family:'Fraunces', serif; font-weight:600; font-size:1.1rem;}
+  .badge-col .level{font-size:0.82rem; opacity:0.88;}
+
+  .card.tohum .badge-col{background:var(--tohum);}
+  .card.filiz .badge-col{background:var(--filiz);}
+  .card.fidan .badge-col{background:var(--fidan);}
+  .card.cinar .badge-col{background:var(--cinar);}
+
+  .body-cols{
+    flex:1; display:grid; grid-template-columns:1.1fr 1.1fr 0.9fr;
+    gap:20px; padding:18px 22px;
+  }
+  .col .label{
+    font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+    color:var(--ink-soft); margin:0 0 6px;
+  }
+  .col .goal{font-size:0.92rem; line-height:1.45; margin:0;}
+  .word-chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .word-chip{
+    font-size:0.78rem; padding:3px 10px; border-radius:999px; font-weight:600;
+  }
+  .card.tohum .word-chip{background:var(--tohum-soft); color:var(--tohum);}
+  .card.filiz .word-chip{background:var(--filiz-soft); color:var(--filiz);}
+  .card.fidan .word-chip{background:var(--fidan-soft); color:var(--fidan);}
+  .card.cinar .word-chip{background:var(--cinar-soft); color:var(--cinar);}
+
+  .materials-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:0.86rem; font-weight:600; text-decoration:none;
+    padding:8px 14px; border-radius:999px; border:1.5px solid currentColor;
+  }
+  .card.tohum .materials-link{color:var(--tohum);}
+  .card.filiz .materials-link{color:var(--filiz);}
+  .card.fidan .materials-link{color:var(--fidan);}
+  .card.cinar .materials-link{color:var(--cinar);}
+  .materials-link:hover{opacity:0.75;}
+  .materials-wrap{position:relative; display:inline-block;}
+  button.materials-link{background:none; cursor:pointer; font-family:inherit;}
+  .materials-menu{
+    display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:10; min-width:190px;
+    background:#fff; border:1px solid var(--paper-line); border-radius:10px; padding:6px;
+    box-shadow:0 10px 24px rgba(31,45,61,0.16);
+  }
+  .materials-wrap.open .materials-menu{display:block;}
+  .materials-menu a{
+    display:block; padding:8px 12px; border-radius:7px; font-size:0.86rem; font-weight:600;
+    text-decoration:none; color:var(--ink);
+  }
+  .materials-menu a:hover{background:var(--paper);}
+
+  @media (max-width:900px){
+    .card{flex-direction:column;}
+    .badge-col{flex-direction:row; align-items:baseline; gap:8px; flex:0 0 auto; border-radius:0;}
+    .body-cols{grid-template-columns:1fr; gap:14px;}
+    .card-tools{opacity:1; position:static; justify-content:flex-end; padding:8px 12px 0;}
+  }
+
+  /* ATÖLYE HAFTASI */
+  .workshop{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius);
+    overflow:hidden; box-shadow:0 1px 2px rgba(31,45,61,0.04);
+  }
+  .workshop-head{
+    background:var(--rust); color:#fff; padding:22px 26px;
+    background-image:linear-gradient(160deg, rgba(255,255,255,0.16), transparent 60%);
+  }
+  .workshop-head .tag{font-size:0.75rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; opacity:0.9;}
+  .workshop-head h2{font-family:'Fraunces', serif; font-weight:600; font-size:1.5rem; margin:4px 0 8px;}
+  .workshop-head p{margin:0; line-height:1.55; font-size:0.95rem; max-width:70ch; opacity:0.95;}
+  .workshop-list{list-style:none; margin:0; padding:6px 26px;}
+  .workshop-list li{
+    display:grid; grid-template-columns:1.3fr 1.5fr 1fr; gap:18px; align-items:start;
+    padding:16px 0; border-bottom:1px solid var(--paper-line);
+  }
+  .workshop-list li:last-child{border-bottom:none;}
+  .workshop-list .w-name{font-family:'Fraunces', serif; font-weight:600; font-size:1.05rem; margin:0 0 3px;}
+  .workshop-list .w-teacher{font-size:0.82rem; color:var(--ink-soft);}
+  .workshop-list .w-desc{font-size:0.92rem; line-height:1.45; margin:0;}
+  .workshop-list .w-dates{display:flex; flex-wrap:wrap; gap:6px;}
+  .workshop-list .w-dates span{
+    font-size:0.76rem; font-weight:600; padding:3px 10px; border-radius:999px;
+    background:var(--rust-soft); color:var(--rust);
+  }
+  .workshop-foot{padding:4px 26px 22px;}
+  .workshop-foot .materials-link{color:var(--rust);}
+  @media (max-width:900px){ .workshop-list li{grid-template-columns:1fr; gap:8px;} }
+
+  /* ADD CARD BUTTON */
+  .add-card-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:16px; border:2px dashed var(--paper-line); border-radius:var(--radius);
+    background:transparent; color:var(--ink-soft); font-size:0.94rem; font-weight:600;
+    cursor:pointer; width:100%; margin-bottom:8px; transition:border-color .15s, color .15s, background .15s;
+  }
+  .add-card-btn:hover{border-color:var(--rust); color:var(--rust); background:var(--card);}
+
+  .toolbar-row{display:flex; justify-content:flex-end; gap:10px; margin-bottom:14px;}
+  .ghost-btn{
+    font-size:0.8rem; color:var(--ink-soft); background:none; border:1px solid var(--paper-line);
+    padding:6px 12px; border-radius:999px; cursor:pointer;
+  }
+  .ghost-btn:hover{border-color:var(--rust); color:var(--rust);}
+
+  /* MODAL */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(31,45,61,0.45); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--card); border-radius:14px; max-width:480px; width:100%;
+    padding:26px 26px 22px; max-height:88vh; overflow-y:auto;
+    box-shadow:0 20px 50px rgba(31,45,61,0.25);
+  }
+  .modal h2{font-family:'Fraunces', serif; font-size:1.3rem; margin:0 0 18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--ink-soft); margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--paper-line); border-radius:8px;
+    font-family:'Inter', sans-serif; font-size:0.92rem; background:#fff; color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:64px;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--rust); outline-offset:1px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+  .btn-primary{
+    background:var(--ink); color:var(--paper); border:none; padding:10px 18px;
+    border-radius:999px; font-weight:600; cursor:pointer; font-size:0.9rem;
+  }
+  .btn-primary:hover{background:var(--rust);}
+  .btn-secondary{
+    background:none; border:1px solid var(--paper-line); color:var(--ink-soft);
+    padding:10px 18px; border-radius:999px; cursor:pointer; font-size:0.9rem;
+  }
+  .btn-secondary:hover{color:var(--ink); border-color:var(--ink);}
+
+  .note{
+    margin:0 0 40px; padding:14px 18px; border-left:3px solid var(--rust);
+    background:var(--card); font-size:0.88rem; color:var(--ink-soft); border-radius:0 8px 8px 0;
+  }
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--paper-line); padding:36px 0; margin-top:20px;}
+  footer .wrap{display:flex; flex-direction:column; gap:6px;}
+  footer .brand{font-family:'Fraunces', serif; font-weight:600;}
+  footer .sub{font-size:0.85rem; color:var(--ink-soft);}
+  footer .copy{font-size:0.78rem; color:var(--ink-soft); margin-top:18px;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <a class="logo" href="#">
+      <img src="https://ulkemyanimda.eba.gov.tr/web/index_files/logo.svg" alt="Ülkem Yanımda">
+    </a>
+    <nav class="links">
+      <a href="#" class="active">Türkçe Günlüğüm</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="week-header">
+    <div class="letter-deco" aria-hidden="true">
+      <span>ş</span><span>ç</span><span>ğ</span><span>ı</span>
+    </div>
+    <div class="kicker">Haberdar Olun</div>
+    <div class="week-nav">
+      <button id="prevWeekBtn" aria-label="Önceki hafta">←</button>
+      <h1 id="week-title" class="week-fade">21 – 27 Eylül arası neler yaptık?</h1>
+      <button id="nextWeekBtn" aria-label="Sonraki hafta">→</button>
+    </div>
+    <p class="lede" id="week-lede">
+      Her grup, kendi seviyesine göre bu hafta neyi hedefledi, hangi kelime ve
+      kalıpları öğrendi ve hangi materyallerle çalıştı — hepsini burada
+      bulabilirsiniz.
+    </p>
+  </section>
+
+  <div class="cards week-fade" id="cards"></div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">ÜLKEM YANIMDA</div>
+    <div class="sub">Yurt Dışı Türk Çocukları İçin Dijital Destek Platformu</div>
+    <div class="copy">© MEB YÜKSEKÖĞRETİM VE YURT DIŞI EĞİTİM GENEL MÜDÜRLÜĞÜ</div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h2 id="modalTitle">Yeni Kart Ekle</h2>
+    <div class="field">
+      <label for="f-age">Yaş Grubu</label>
+      <select id="f-age">
+        <option value="tohum">Tohum</option>
+        <option value="filiz">Filiz</option>
+        <option value="fidan">Fidan</option>
+        <option value="cinar">Çınar</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-level">Seviye</label>
+      <input id="f-level" type="text" placeholder="Örn: Farkındalık, Temel, İleri">
+    </div>
+    <div class="field">
+      <label for="f-goal">Bu Haftaki Hedefimiz</label>
+      <textarea id="f-goal" placeholder="Bu grubun bu hafta ulaşacağı kazanım..."></textarea>
+    </div>
+    <div class="field">
+      <label for="f-words">Öğrendiğimiz Kelimeler / Kalıplar</label>
+      <input id="f-words" type="text" placeholder="virgülle ayırın: anne, baba, kardeş">
+    </div>
+    <div class="field">
+      <label for="f-url">Ders İçerikleri (Materyal Linkleri)</label>
+      <textarea id="f-url" placeholder="Her satıra bir link. İsterseniz başına ad yazın:&#10;Sunum | https://...&#10;Etkinlik | https://..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelBtn">Vazgeç</button>
+      <button class="btn-primary" id="saveBtn">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Varsayılan (ilk yükleme) örnek veri — 21-27 Eylül haftası, 12 grup
+  const SEED_DATA = [
+    { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"“Merhaba” sözcüğünü farklı ses ve hareketlerle duymak, “Merhaba, ben…” kalıbını tanımak ve kendi adımızı söylemek.",
+      words:["Merhaba","Merhaba, ben…","Senin adın ne?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/farkindalik1/index.html"},
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"“Merhaba” demek, adımızı kısa bir Türkçe kalıp içinde tanımak ve Türkiye'yi anlatan ilk sözcüklerle tanışmak.",
+      words:["Merhaba","Benim adım…","Bu kim?","simit","ayran","bayrak","lokum","baklava","Aferin!","Tamamladık!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/hazirlik1/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa1/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa2/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftab1/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa1/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa2/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftab1/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa1/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak.",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftaa2/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak.",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftab1/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"Selamlaşma biçimlerinin bir toplumu yansıtıp yansıtmadığını tartışmak, güçlü yönlerimizi ve kariyer hedeflerimizi anlatmak, ikidilliliğin kimliğimize kattıklarını sorgulamak.",
+      words:["analitik düşünme", "yaratıcılık", "liderlik", "takım çalışması", "problem çözme", "iletişim becerisi", "kariyer hedefi", "meslek seçimi", "sorumluluk almak", "deneyim kazanmak", "azimli olmak", "ikidillilik", "kültürel zenginlik", "kimlik karmaşası", "En güçlü yanım…", "Geliştirmem gereken yanım…"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/1.haftab2/index.html" }
+  ];
+
+  // 28 Eylül – 4 Ekim haftasının örnek verisi
+  const SEED_DATA_WEEK2 = [
+   { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"“Merhaba” sözcüğünü farklı ses ve hareketlerle duymak, “Merhaba, ben…” kalıbını tanımak ve kendi adımızı söylemek.",
+      words:["Merhaba","Merhaba, ben…","Senin adın ne?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftafarkindalik/index.html"},
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"“Merhaba” demek, adımızı kısa bir Türkçe kalıp içinde tanımak ve Türkiye'yi anlatan ilk sözcüklerle tanışmak.",
+      words:["Merhaba","Benim adım…","Bu kim?","simit","ayran","bayrak","lokum","baklava","Aferin!","Tamamladık!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftahazirlik/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftabaslangic/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftatemel/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftaorta/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftabaslangic/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftatemel/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç",
+      goal:"Günün farklı saatlerinde selamlaşmak, adımızı ve soyadımızı söylemek, “Tanıştığıma memnun oldum” demek ve vedalaşmak",
+      words:["Günaydın", "İyi günler", "İyi akşamlar", "İyi geceler", "Merhaba", "Benim adım…", "Benim soyadım…", "Senin adın ne? Soyadın ne?", "Tanıştığıma memnun oldum.", "Ben de.", "Hoşça kal!", "Görüşürüz!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftabaslangic/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel",
+      goal:"Selamlaşma ve vedalaşmanın farklı yollarını öğrenmek, kendimizi ad, yaş ve yaşadığımız yerle tanıtmak, karşımızdakinin hâlini hatırını sormak.",
+      words:["Selamünaleyküm – Aleykümselam", "Tünaydın", "Hayırlı günler / akşamlar", "Hoş geldin – Hoş bulduk", "Allah'a ısmarladık – Güle güle", "… yaşındayım", "…'da/de yaşıyorum.", "Nerede yaşıyorsun?", "Nerelisin?", "Nasılsın? – İyiyim, teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftatemel/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta",
+      goal:"Türk selamlama kültürünü yaşadığımız ülkenin kültürüyle karşılaştırmak, kişilik özelliklerimizi anlatmak ve Türkçeyi neden öğrendiğimizi çünkü, bu yüzden bağlaçlarıyla açıklamak.",
+      words:["sabırlı", "duyarlı", "girişken", "konuşkan", "mantıklı", "dikkatli", "Ben genellikle … biriyim.", "Çok … olduğum için…", "çünkü", "bu yüzden", "bu nedenle"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"Selamlaşma biçimlerinin bir toplumu yansıtıp yansıtmadığını tartışmak, güçlü yönlerimizi ve kariyer hedeflerimizi anlatmak, ikidilliliğin kimliğimize kattıklarını sorgulamak.",
+      words:["analitik düşünme", "yaratıcılık", "liderlik", "takım çalışması", "problem çözme", "iletişim becerisi", "kariyer hedefi", "meslek seçimi", "sorumluluk almak", "deneyim kazanmak", "azimli olmak", "ikidillilik", "kültürel zenginlik", "kimlik karmaşası", "En güçlü yanım…", "Geliştirmem gereken yanım…"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/2.haftaileri/index.html" }
+  ];
+
+// 5 – 11 Ekim haftasının verisi
+  const SEED_DATA_WEEK3 = [
+    { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"Türk bayrağını ve yaşadığımız ülkenin bayrağını tanımak, bayraktaki kırmızı rengi, ayı ve yıldızı fark etmek, iki bayrağımızı yan yana görerek aralarında bağ kurmak.",
+      words:["Türkiye", "Türk bayrağı", "kırmızı", "ay", "yıldız", "Bu Türk bayrağı.", "Hangi ülkede yaşıyorsun?", "Bayrağını bul.", "Bayrağımız kırmızıdır; ay ve yıldız beyazdır."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftafarkindalik/index.html" },
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"Türk bayrağını kırmızı rengi, ayı ve yıldızıyla tanımak, farklı ülkelerin bayraklarını görüp dinleyerek ayırt etmek ve eş bayrakları bulmak.",
+      words:["Türkiye", "Türk bayrağı", "kırmızı", "ay", "yıldız", "Bu, Türk bayrağıdır.", "Türk bayrağını bulalım.", "Bayrakların eşini bulalım.", "Harika!", "Bir daha deneyelim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftahazirlik/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç",
+      goal:"“Nerelisin?” diye sormak, “Türkiyeliyim.” diye cevap vermek ve -da/-de ekiyle hangi ülkede yaşadığımızı söylemek.",
+      words:["Nerelisin?", "Türkiyeliyim.", "Memleketin neresi?", "Memleketim Türkiye.", "Nerede yaşıyorsun?", "…'da/de yaşıyorum.", "Hollanda'da yaşıyorum.", "İsveç'te yaşıyorum.", "hemşehri"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftabaslangic/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel",
+      goal:"Doğduğumuz yeri ve yaşadığımız yeri ayırt etmek, ülke-millet-dil adlarını öğrenmek, ailemizin Türkiye'nin hangi bölgesinden geldiğini anlatmak ve “Hemşerim!” sözünün anlamını keşfetmek.",
+      words:["Türkiye – Türk – Türkçe", "Hollandalı / Norveçli", "İspanyol / Bulgar / Boşnak", "İspanyolca / Norveççe", "…'da/de doğdum ama …'da/de yaşıyorum.", "Hangi dilleri konuşuyorsun?", "Evde Türkçe, okulda … konuşuyorum.", "Ailem … Bölgesi'nden geliyor.", "Onlar İzmirli / Trabzonlu.", "7 bölge", "Hemşerim!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftatemel/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta",
+      goal:"İstanbul'u tarihî mekânlarıyla tanımak, cami, çeşme, köprü, kervansaray ve medreseyi ayırt etmek, memleketimizi konumu, iklimi ve lezzetleriyle tanıtıp yaşadığımız yerle “Bence / Bana göre” diyerek karşılaştırmak.",
+      words:["memleket", "cami", "çeşme", "köprü", "kervansaray", "medrese", "coğrafi işaret", "hemşehri", "… Bölgesi'nde bulunur.", "… ile ünlüdür.", "… meşhurdur.", "Bence / Bana göre…"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftaorta/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç",
+      goal:"“Nerelisin?” diye sormak, “Türkiyeliyim.” diye cevap vermek ve -da/-de ekiyle hangi ülkede yaşadığımızı söylemek.",
+      words:["Nerelisin?", "Türkiyeliyim.", "Memleketin neresi?", "Memleketim Türkiye.", "Nerede yaşıyorsun?", "…'da/de yaşıyorum.", "Hollanda'da yaşıyorum.", "İsveç'te yaşıyorum.", "hemşehri"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftabaslangic/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel",
+      goal:"Doğduğumuz yeri ve yaşadığımız yeri ayırt etmek, ülke-millet-dil adlarını öğrenmek, ailemizin Türkiye'nin hangi bölgesinden geldiğini anlatmak ve “Hemşerim!” sözünün anlamını keşfetmek.",
+      words:["Türkiye – Türk – Türkçe", "Hollandalı / Norveçli", "İspanyol / Bulgar / Boşnak", "İspanyolca / Norveççe", "…'da/de doğdum ama …'da/de yaşıyorum.", "Hangi dilleri konuşuyorsun?", "Evde Türkçe, okulda … konuşuyorum.", "Ailem … Bölgesi'nden geliyor.", "Onlar İzmirli / Trabzonlu.", "7 bölge", "Hemşerim!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftatemel/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta",
+      goal:"İstanbul'u tarihî mekânlarıyla tanımak, cami, çeşme, köprü, kervansaray ve medreseyi ayırt etmek, memleketimizi konumu, iklimi ve lezzetleriyle tanıtıp yaşadığımız yerle “Bence / Bana göre” diyerek karşılaştırmak.",
+      words:["memleket", "cami", "çeşme", "köprü", "kervansaray", "medrese", "coğrafi işaret", "hemşehri", "… Bölgesi'nde bulunur.", "… ile ünlüdür.", "… meşhurdur.", "Bence / Bana göre…"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç",
+      goal:"“Nerelisin?” diye sormak, “Türkiyeliyim.” diye cevap vermek ve -da/-de ekiyle hangi ülkede yaşadığımızı söylemek.",
+      words:["Nerelisin?", "Türkiyeliyim.", "Memleketin neresi?", "Memleketim Türkiye.", "Nerede yaşıyorsun?", "…'da/de yaşıyorum.", "Hollanda'da yaşıyorum.", "İsveç'te yaşıyorum.", "hemşehri"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftabaslangic/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel",
+      goal:"Doğduğumuz yeri ve yaşadığımız yeri ayırt etmek, ülke-millet-dil adlarını öğrenmek, ailemizin Türkiye'nin hangi bölgesinden geldiğini anlatmak ve “Hemşerim!” sözünün anlamını keşfetmek.",
+      words:["Türkiye – Türk – Türkçe", "Hollandalı / Norveçli", "İspanyol / Bulgar / Boşnak", "İspanyolca / Norveççe", "…'da/de doğdum ama …'da/de yaşıyorum.", "Hangi dilleri konuşuyorsun?", "Evde Türkçe, okulda … konuşuyorum.", "Ailem … Bölgesi'nden geliyor.", "Onlar İzmirli / Trabzonlu.", "7 bölge", "Hemşerim!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftatemel/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta",
+      goal:"İstanbul'u tarihî mekânlarıyla tanımak, cami, çeşme, köprü, kervansaray ve medreseyi ayırt etmek, memleketimizi konumu, iklimi ve lezzetleriyle tanıtıp yaşadığımız yerle “Bence / Bana göre” diyerek karşılaştırmak.",
+      words:["memleket", "cami", "çeşme", "köprü", "kervansaray", "medrese", "coğrafi işaret", "hemşehri", "… Bölgesi'nde bulunur.", "… ile ünlüdür.", "… meşhurdur.", "Bence / Bana göre…"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"Türkiye'nin iki kıta arasındaki konumunu ve Mavi Vatan'ı açıklamak, Türk dünyasını ve KKTC'yi ortak kültürel bağlarıyla tanımak, külliye, dergâh ve tekke gibi mekânları yorumlamak ve Türkiye'yi turizm türleriyle tanıtan ikna edici bir kampanya hazırlamak.",
+      words:["iki kıta", "boğaz", "Mavi Vatan", "Türk dünyası", "KKTC", "Orhun Yazıtları", "Nevruz", "Dede Korkut", "külliye", "dergâh", "tekke", "kültür turizmi", "yayla turizmi", "Türkiye sadece … değil, aynı zamanda …", "… bulunduğu için …", "hem … hem de …"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/3.haftaileri/index.html" }
+  ];
+
+  // 12 – 18 Ekim haftasının verisi
+  // İçerik 3. haftayla aynı; yalnızca materyal bağlantıları 4. haftaya yönlendirilir.
+  const SEED_DATA_WEEK4 = JSON.parse(JSON.stringify(SEED_DATA_WEEK3)).map(card => ({
+    ...card,
+    materialUrl: card.materialUrl.replace('/preview/3.hafta', '/preview/4.hafta')
+  }));
+
+  // 19 – 25 Ekim haftasının verisi
+  const SEED_DATA_WEEK5 = [
+    { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"1'den 10'a kadar ritmik saymak, rakam görsellerini tanımak, sayıları doğru sıraya dizmek ve verilen sayı kadar nesne seçerek sayıyla miktarı eşleştirmek.",
+      words:["bir, iki, üç, dört, beş", "altı, yedi, sekiz, dokuz, on", "tren", "vagon", "bavul", "Sen de tekrar et."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftafarkindalik/index.html" },
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"1'den 20'ye kadar sayıları söylemek, “Sen kaç yaşındasın?” diye sorup “Ben … yaşındayım.” diye cevap vermek ve doğum günü kutlama ifadelerini kullanmak.",
+      words:["bir … on", "on bir … yirmi", "Sen kaç yaşındasın?", "Ben … yaşındayım.", "Doğum günün kutlu olsun.", "Nice mutlu yıllara!", "Teşekkür ederim."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftahazirlik/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç",
+      goal:"1'den 20'ye kadar saymak, “Kaç yaşındasın?” diye sorup yaşımızı söylemek, “İyi ki doğdun!” diyerek doğum günü kutlamak ve bizden büyüklere “Abi”, “Abla” diye seslenmeyi keşfetmek.",
+      words:["bir, iki, üç … on", "on bir … yirmi", "Kaç yaşındasın?", "Ben on üç yaşındayım.", "İyi ki doğdun!", "Doğum günün kutlu olsun!", "Abi / Abla", "Amca / Teyze"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftabaslangic/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel",
+      goal:"100'e kadar saymak, ayları ve mevsimleri kullanarak doğum günümüzü söylemek, büyüklere “Kaç yaşındasınız?” diye “siz” ile sormak ve yaşa göre doğru hitabı seçmek.",
+      words:["yirmi, otuz, kırk … yüz", "Ocak … Aralık", "ilkbahar / yaz / sonbahar / kış", "Doğum günüm 15 Mart'ta.", "… mevsiminde doğdum.", "Kaç yaşındasın? – Kaç yaşındasınız?", "çocuk / genç / yetişkin", "Abi / Abla / Amca / Teyze", "Ayşe Teyze, nasılsınız?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftatemel/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta",
+      goal:"Doğum tarihimizi gün, ay ve yılla söylemek, hayat hikâyemizi “önce, sonra, ardından” ile sıralamak ve Türkiye'deki yaşa saygı kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Ne zaman doğdun? / doğdunuz?", "12 Mart 2011'de doğdum.", "2010'da / 2013'te", "bin sekiz yüz seksen bir", "… yaşında …'a/e başladım.", "önce", "sonra", "ardından", "daha sonra", "hayat hikâyesi", "yaşa saygı", "el öpmek"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftaorta/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç",
+      goal:"1'den 20'ye kadar saymak, “Kaç yaşındasın?” diye sorup yaşımızı söylemek, “İyi ki doğdun!” diyerek doğum günü kutlamak ve bizden büyüklere “Abi”, “Abla” diye seslenmeyi keşfetmek.",
+      words:["bir, iki, üç … on", "on bir … yirmi", "Kaç yaşındasın?", "Ben on üç yaşındayım.", "İyi ki doğdun!", "Doğum günün kutlu olsun!", "Abi / Abla", "Amca / Teyze"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftabaslangic/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel",
+      goal:"100'e kadar saymak, ayları ve mevsimleri kullanarak doğum günümüzü söylemek, büyüklere “Kaç yaşındasınız?” diye “siz” ile sormak ve yaşa göre doğru hitabı seçmek.",
+      words:["yirmi, otuz, kırk … yüz", "Ocak … Aralık", "ilkbahar / yaz / sonbahar / kış", "Doğum günüm 15 Mart'ta.", "… mevsiminde doğdum.", "Kaç yaşındasın? – Kaç yaşındasınız?", "çocuk / genç / yetişkin", "Abi / Abla / Amca / Teyze", "Ayşe Teyze, nasılsınız?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftatemel/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta",
+      goal:"Doğum tarihimizi gün, ay ve yılla söylemek, hayat hikâyemizi “önce, sonra, ardından” ile sıralamak ve Türkiye'deki yaşa saygı kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Ne zaman doğdun? / doğdunuz?", "12 Mart 2011'de doğdum.", "2010'da / 2013'te", "bin sekiz yüz seksen bir", "… yaşında …'a/e başladım.", "önce", "sonra", "ardından", "daha sonra", "hayat hikâyesi", "yaşa saygı", "el öpmek"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç",
+      goal:"1'den 20'ye kadar saymak, “Kaç yaşındasın?” diye sorup yaşımızı söylemek, “İyi ki doğdun!” diyerek doğum günü kutlamak ve bizden büyüklere “Abi”, “Abla” diye seslenmeyi keşfetmek.",
+      words:["bir, iki, üç … on", "on bir … yirmi", "Kaç yaşındasın?", "Ben on üç yaşındayım.", "İyi ki doğdun!", "Doğum günün kutlu olsun!", "Abi / Abla", "Amca / Teyze"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftabaslangic/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel",
+      goal:"100'e kadar saymak, ayları ve mevsimleri kullanarak doğum günümüzü söylemek, büyüklere “Kaç yaşındasınız?” diye “siz” ile sormak ve yaşa göre doğru hitabı seçmek.",
+      words:["yirmi, otuz, kırk … yüz", "Ocak … Aralık", "ilkbahar / yaz / sonbahar / kış", "Doğum günüm 15 Mart'ta.", "… mevsiminde doğdum.", "Kaç yaşındasın? – Kaç yaşındasınız?", "çocuk / genç / yetişkin", "Abi / Abla / Amca / Teyze", "Ayşe Teyze, nasılsınız?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftatemel/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta",
+      goal:"Doğum tarihimizi gün, ay ve yılla söylemek, hayat hikâyemizi “önce, sonra, ardından” ile sıralamak ve Türkiye'deki yaşa saygı kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Ne zaman doğdun? / doğdunuz?", "12 Mart 2011'de doğdum.", "2010'da / 2013'te", "bin sekiz yüz seksen bir", "… yaşında …'a/e başladım.", "önce", "sonra", "ardından", "daha sonra", "hayat hikâyesi", "yaşa saygı", "el öpmek"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"Ailemizin nesillerini onlu yıllar ve yüzyıllarla anlatmak, “Eskiden …, oysa şimdi …” yapısıyla yaşam tarzlarındaki değişimi karşılaştırmak ve yaşa saygının, hitap kültürünün nesilden nesile nasıl aktarıldığını tartışmak.",
+      words:["altmışlı yıllar", "seksenli yıllar", "21. yüzyıl", "nesil / kuşak", "toplumsal dönüşüm", "komşuluk ilişkileri", "bireysellik", "hitap kültürü", "kuşak aktarımı", "Bizim nesil … büyüdü.", "Eskiden …, oysa şimdi …", "buna karşın", "Büyüğe saygı, küçüğe sevgi."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/5.haftaileri/index.html" }
+  ];
+
+  // 26 Ekim – 1 Kasım haftasının verisi
+  // İçerik 5. haftayla aynı; yalnızca materyal bağlantıları 6. haftaya yönlendirilir.
+  const SEED_DATA_WEEK6 = JSON.parse(JSON.stringify(SEED_DATA_WEEK5)).map(card => ({
+    ...card,
+    materialUrl: card.materialUrl.replace('/preview/5.hafta', '/preview/6.hafta')
+  }));
+
+  // 2 – 8 Kasım haftasının verisi
+  const SEED_DATA_WEEK7 = [
+    { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"Mutlu ve üzgün yüz ifadelerini ayırt etmek, “Nasılsın?” sorusunu duyup tanımak ve baş, omuz, diz, ayak sözcüklerini dinleyerek bedenimizde göstermek.",
+      words:["Nasılsın?", "Sen nasılsın?", "İyiyim, teşekkür ederim.", "mutlu", "üzgün", "baş", "omuz", "diz", "ayak", "Başını göster.", "Başım ağrıyor."],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftafarkindalik/index.html" },
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"“Nasılsın?” diye sorup “İyiyim, teşekkür ederim.” diye cevap vermek, duygumuzu kısa cümlelerle söylemek ve baş, göz, kulak, el, ayak sözcükleriyle “Başım ağrıyor.” gibi durum ifadelerini tanımak.",
+      words:["Nasılsın?", "Sen nasılsın?", "İyiyim, teşekkür ederim.", "Mutluyum.", "Üzgünüm.", "Kızgınım.", "Şaşkınım.", "baş", "göz", "kulak", "el", "ayak", "Başım ağrıyor.", "Harika!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftahazirlik/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç",
+      goal:"“Nasılsın?” ve “Ailen nasıl?” diye hâl hatır sormak, “İyiyim, teşekkür ederim. Ya sen?” diye cevap vermek, duygularımızı Türkçe söylemek ve “Başım ağrıyor.” diyen birine “Geçmiş olsun!” demek.",
+      words:["Nasılsın?", "İyiyim, teşekkür ederim. Ya sen?", "Ailen nasıl? – Ailem de iyi.", "Nasıl hissediyorsun?", "mutluyum / üzgünüm / yorgunum", "hastayım / kızgınım / heyecanlıyım", "baş / göz / kulak / ağız / diş", "el / kol / ayak", "Başım ağrıyor.", "Geçmiş olsun!", "Kendine iyi bak!", "Çoluk çocuk nasıl?", "Evdekiler nasıl?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftabaslangic/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel",
+      goal:"Duygularımızın nedenini “çünkü” ile açıklamak, vücudumuzu daha iyi tanıyıp “Dişim ağrıyor, öksürüyorum” gibi sağlık durumlarını söylemek, büyüklere “Nasılsınız?” diye “siz” ile sormak ve hastaya “Geçmiş olsun” demek.",
+      words:["Bugün yorgunum çünkü …", "alın / yanak / çene", "boyun / omuz / sırt / karın", "dirsek / bilek / diz / topuk", "Neren ağrıyor? – Nereniz ağrıyor?", "Dişim / Boğazım ağrıyor.", "Ateşim var.", "Öksürüyorum.", "Midem bulanıyor.", "Hayırdır, neyin var?", "Nasılsınız? Evdekiler nasıl?", "Geçmiş olsun, Allah şifa versin!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftatemel/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta",
+      goal:"İyi bir dinleyici olmak, bir durumun nedenini “yüzünden / nedeniyle” ile anlatmak, duruma uygun sözü seçip “-malısın / -abilirim” ile öneride ve teklifte bulunmak, hâl hatır ve geçmiş olsun ziyareti kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Anlıyorum.", "Sonra ne oldu?", "Seni dinliyorum.", "… yüzünden", "… nedeniyle", "Geçmiş olsun, acil şifalar!", "Merak etme, başaracaksın!", "Kolay gelsin!", "Bence doktora gitmelisin.", "İstersen … getirebilirim.", "Çok naziksin, teşekkürler!", "ıhlamur", "geçmiş olsun ziyareti"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftaorta/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç",
+      goal:"“Nasılsın?” ve “Ailen nasıl?” diye hâl hatır sormak, “İyiyim, teşekkür ederim. Ya sen?” diye cevap vermek, duygularımızı Türkçe söylemek ve “Başım ağrıyor.” diyen birine “Geçmiş olsun!” demek.",
+      words:["Nasılsın?", "İyiyim, teşekkür ederim. Ya sen?", "Ailen nasıl? – Ailem de iyi.", "Nasıl hissediyorsun?", "mutluyum / üzgünüm / yorgunum", "hastayım / kızgınım / heyecanlıyım", "baş / göz / kulak / ağız / diş", "el / kol / ayak", "Başım ağrıyor.", "Geçmiş olsun!", "Kendine iyi bak!", "Çoluk çocuk nasıl?", "Evdekiler nasıl?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftabaslangic/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel",
+      goal:"Duygularımızın nedenini “çünkü” ile açıklamak, vücudumuzu daha iyi tanıyıp “Dişim ağrıyor, öksürüyorum” gibi sağlık durumlarını söylemek, büyüklere “Nasılsınız?” diye “siz” ile sormak ve hastaya “Geçmiş olsun” demek.",
+      words:["Bugün yorgunum çünkü …", "alın / yanak / çene", "boyun / omuz / sırt / karın", "dirsek / bilek / diz / topuk", "Neren ağrıyor? – Nereniz ağrıyor?", "Dişim / Boğazım ağrıyor.", "Ateşim var.", "Öksürüyorum.", "Midem bulanıyor.", "Hayırdır, neyin var?", "Nasılsınız? Evdekiler nasıl?", "Geçmiş olsun, Allah şifa versin!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftatemel/index.html" },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta",
+      goal:"İyi bir dinleyici olmak, bir durumun nedenini “yüzünden / nedeniyle” ile anlatmak, duruma uygun sözü seçip “-malısın / -abilirim” ile öneride ve teklifte bulunmak, hâl hatır ve geçmiş olsun ziyareti kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Anlıyorum.", "Sonra ne oldu?", "Seni dinliyorum.", "… yüzünden", "… nedeniyle", "Geçmiş olsun, acil şifalar!", "Merak etme, başaracaksın!", "Kolay gelsin!", "Bence doktora gitmelisin.", "İstersen … getirebilirim.", "Çok naziksin, teşekkürler!", "ıhlamur", "geçmiş olsun ziyareti"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç",
+      goal:"“Nasılsın?” ve “Ailen nasıl?” diye hâl hatır sormak, “İyiyim, teşekkür ederim. Ya sen?” diye cevap vermek, duygularımızı Türkçe söylemek ve “Başım ağrıyor.” diyen birine “Geçmiş olsun!” demek.",
+      words:["Nasılsın?", "İyiyim, teşekkür ederim. Ya sen?", "Ailen nasıl? – Ailem de iyi.", "Nasıl hissediyorsun?", "mutluyum / üzgünüm / yorgunum", "hastayım / kızgınım / heyecanlıyım", "baş / göz / kulak / ağız / diş", "el / kol / ayak", "Başım ağrıyor.", "Geçmiş olsun!", "Kendine iyi bak!", "Çoluk çocuk nasıl?", "Evdekiler nasıl?"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftabaslangic/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel",
+      goal:"Duygularımızın nedenini “çünkü” ile açıklamak, vücudumuzu daha iyi tanıyıp “Dişim ağrıyor, öksürüyorum” gibi sağlık durumlarını söylemek, büyüklere “Nasılsınız?” diye “siz” ile sormak ve hastaya “Geçmiş olsun” demek.",
+      words:["Bugün yorgunum çünkü …", "alın / yanak / çene", "boyun / omuz / sırt / karın", "dirsek / bilek / diz / topuk", "Neren ağrıyor? – Nereniz ağrıyor?", "Dişim / Boğazım ağrıyor.", "Ateşim var.", "Öksürüyorum.", "Midem bulanıyor.", "Hayırdır, neyin var?", "Nasılsınız? Evdekiler nasıl?", "Geçmiş olsun, Allah şifa versin!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftatemel/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta",
+      goal:"İyi bir dinleyici olmak, bir durumun nedenini “yüzünden / nedeniyle” ile anlatmak, duruma uygun sözü seçip “-malısın / -abilirim” ile öneride ve teklifte bulunmak, hâl hatır ve geçmiş olsun ziyareti kültürünü yaşadığımız ülkeyle karşılaştırmak.",
+      words:["Anlıyorum.", "Sonra ne oldu?", "Seni dinliyorum.", "… yüzünden", "… nedeniyle", "Geçmiş olsun, acil şifalar!", "Merak etme, başaracaksın!", "Kolay gelsin!", "Bence doktora gitmelisin.", "İstersen … getirebilirim.", "Çok naziksin, teşekkürler!", "ıhlamur", "geçmiş olsun ziyareti"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftaorta/index.html" },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"“Hatır” kavramını deyim ve atasözleriyle analiz etmek, “Eskiden …, oysa şimdi …” ve “Eğer … -saydı, … -ardı” yapılarıyla hatır sormanın dönüşümünü anlatmak, gurbette ve dijital çağda hatır sormayı tartışıp kendi görüşümüzü savunmak.",
+      words:["hatır sormak", "hatırını kırmak", "hatırı sayılır", "… hatırına", "Bir kahvenin kırk yıl hatırı vardır.", "vefa", "gurbet", "burnunda tütmek", "gözü yolda kalmak", "hasret çekmek", "Eskiden …, oysa şimdi …", "Eğer … -saydım, … -ardım.", "Katılıyorum, ama …", "Öte yandan …"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/7.haftaileri/index.html" }
+  ];
+
+  // 9 – 15 Kasım haftasının verisi
+  // İçerik 7. haftayla aynı; yalnızca materyal bağlantıları 8. haftaya yönlendirilir.
+  const SEED_DATA_WEEK8 = JSON.parse(JSON.stringify(SEED_DATA_WEEK7)).map(card => ({
+    ...card,
+    materialUrl: card.materialUrl.replace('/preview/7.hafta', '/preview/8.hafta')
+  }));
+
+  // 16 – 22 Kasım: Ara tatil atölyeleri (bu hafta ders yapılmadı)
+  // Atölye haftalarında seviye kartları yerine bu bölüm gösterilir.
+  const WORKSHOP_WEEK_KASIM = {
+    title:"Atölye Haftası",
+    intro:"Bu hafta ders yapılmadı. Ara tatilde çevrim içi atölyelerde buluştuk; Türkçe konuşarak ürettik, doğayı korumanın ve eski malzemeleri yeniden değerlendirmenin yollarını keşfettik.",
+    pageUrl:"https://ulkemyanimda.github.io/atolye/index.html",
+    items:[
+      { name:"Dönüşen Rulolar, Beslenen Kanatlar", teacher:"Leyla Meşhur",
+        desc:"Boş kâğıt rulolarından kuşlar için yemlik yaptık.",
+        dates:["17 Kasım", "19 Kasım"] },
+      { name:"Kâğıdın Sihirli Dönüşümü", teacher:"Nurcan Akbulut",
+        desc:"Kâğıt, gazete ve dergileri dönüştürerek yeni şeyler ürettik.",
+        dates:["18 Kasım", "21 Kasım", "22 Kasım"] },
+      { name:"Hayal Et, Tasarla, Dönüştür", teacher:"Mehmet Örsdemir",
+        desc:"Bilgisayarda hayalimizdeki tasarımları oluşturduk.",
+        dates:["21 Kasım", "22 Kasım"] },
+      { name:"Hedefi Tuttur, Puanları Topla", teacher:"Nurcan Akbulut",
+        desc:"Atık malzemelerden bir hedef oyunu yapıp puan topladık.",
+        dates:["21 Kasım", "22 Kasım"] },
+      { name:"Kırk Yama ile Dönüşüm", teacher:"Fadime Yaşa",
+        desc:"",
+        dates:["22 Kasım"] }
+    ]
+  };
+
+  // 23 – 29 Kasım haftasının verisi (atölye haftasından sonra; linkler 9. hafta)
+  const BASLANGIC_W9 = {
+    goal:"Okulun bölümlerini öğrenmek, “Burası neresi?” diye sormak, -da/-de ve “var” ile bir yerde ne olduğunu söylemek, Öğretmenler Günü'nde öğretmenimizi Türkçe kutlamak.",
+    words:["sınıf", "kütüphane", "spor salonu", "öğretmenler odası", "bahçe", "kantin", "Burası neresi? – Burası kütüphane.", "Kütüphanede kitaplar var.", "Sınıfta ne var? – Sınıfta sıralar var.", "Öğretmenim", "Öğretmenler Gününüz kutlu olsun, öğretmenim!"],
+    materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftabaslangic/index.html" };
+  const TEMEL_W9 = {
+    goal:"Okulun bölümlerinde neler yaptığımızı “okuruz, oynarız” gibi geniş zamanla anlatmak, ortak alanlarda nelerin yasak, nelerin serbest olduğunu söylemek ve sıra, zaman, temizlik kurallarını öğrenmek.",
+    words:["laboratuvar", "Kütüphanede kitap okuruz.", "Laboratuvarda deney yaparız.", "Kantinde simit alırız.", "Koridorda koşmak yasak.", "Bahçede koşmak serbest.", "Kantinde sıraya gireriz.", "Sırada itişmeyiz.", "Zil çalınca sınıfa döneriz.", "Çöpleri çöp kutusuna atarız.", "nöbetçi öğretmen", "bayrak töreni"],
+    materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftatemel/index.html" };
+  const ORTA_W9 = {
+    goal:"Okuldaki kulüp, kurs ve atölyeleri tanıtmak, ilgi alanlarımızı ve bir kulübe katılma amacımızı “-mak için” ile anlatmak, kendimizi arkadaşlarımızla “ise” ve “ikisi de” kullanarak karşılaştırmak.",
+    words:["kulüp", "kurs", "atölye", "Sanata ilgi duyuyorum.", "Satranç oynamayı seviyorum.", "Kodlama öğrenmek için robotik kulübüne yazıldım.", "Elif sanata ilgi duyuyor, Can ise spora.", "İkisi de müzik dinlemeyi seviyor.", "Bize katılmak ister misin?", "Seni de bekliyoruz!", "Kaçırma!"],
+    materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftaorta/index.html" };
+  const SEED_DATA_WEEK9 = [
+    { age:"tohum", ageLabel:"Tohum", level:"Farkındalık",
+      goal:"Okulun bölümlerini ve okuldaki eşyaları görsellerle tanımak, zil sesiyle ders ve teneffüsü canlandırmak, bir okul gününü “Günaydın!”dan “Hoşça kal!”a kadar sıralamak.",
+      words:["okul", "sınıf", "bahçe", "oyun alanı", "sıra", "tahta", "kalem", "salıncak", "kaydırak", "Günaydın!", "Ders başladı.", "Teneffüs!", "Afiyet olsun!", "Hoşça kal!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftafarkindalik/index.html" },
+    { age:"tohum", ageLabel:"Tohum", level:"Hazırlık",
+      goal:"Okulun bölümlerini ve okul eşyalarını adlandırmak, “Burası neresi?” ve “Burada ne var?” sorularına “Burası sınıf.”, “Burada kalem var.” gibi kısa cevaplar vermek.",
+      words:["Burası neresi?", "Burası sınıf.", "sınıf / koridor", "bahçe / kantin", "Burada ne var?", "Burada kalem var.", "kitap", "defter", "silgi", "çanta", "Aferin!", "Harika!"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftahazirlik/index.html" },
+    { age:"filiz", ageLabel:"Filiz", level:"Başlangıç", ...BASLANGIC_W9 },
+    { age:"filiz", ageLabel:"Filiz", level:"Temel", ...TEMEL_W9 },
+    { age:"filiz", ageLabel:"Filiz", level:"Orta", ...ORTA_W9 },
+    { age:"fidan", ageLabel:"Fidan", level:"Başlangıç", ...BASLANGIC_W9 },
+    { age:"fidan", ageLabel:"Fidan", level:"Temel", ...TEMEL_W9 },
+    { age:"fidan", ageLabel:"Fidan", level:"Orta", ...ORTA_W9 },
+    { age:"cinar", ageLabel:"Çınar", level:"Başlangıç", ...BASLANGIC_W9 },
+    { age:"cinar", ageLabel:"Çınar", level:"Temel", ...TEMEL_W9 },
+    { age:"cinar", ageLabel:"Çınar", level:"Orta", ...ORTA_W9 },
+    { age:"cinar", ageLabel:"Çınar", level:"İleri",
+      goal:"Eğitim hakkını tartışıp görüşlerimizi edilgen yapılarla ifade etmek, yurt dışında Türkçe eğitimi veren kurumları tanımak ve okul dışında öğrenmenin değerini “-masına rağmen” ile değerlendirmek.",
+      words:["eğitim hakkı", "Çocuk Hakları Sözleşmesi", "Okullar açılır.", "Dersler verilir.", "Bu hak tanınmalıdır.", "Türkiye Maarif Vakfı", "Yunus Emre Enstitüsü", "YTB", "müze", "sergi", "kültürel gezi", "Yurt dışında yaşamamıza rağmen Türkçe öğreniyoruz.", "Bence …, çünkü …", "Öte yandan …"],
+      materialUrl:"https://materyalfabrikasi.github.io/preview/9.haftaileri/index.html" }
+  ];
+
+  // 30 Kasım – 6 Aralık haftasının verisi
+  // İçerik 9. haftayla aynı; yalnızca materyal bağlantıları 10. haftaya yönlendirilir.
+  const SEED_DATA_WEEK10 = JSON.parse(JSON.stringify(SEED_DATA_WEEK9)).map(card => ({
+    ...card,
+    materialUrl: card.materialUrl.replace('/preview/9.hafta', '/preview/10.hafta')
+  }));
+
+  const WEEKS = [
+    { id:"2026-09-21", label:"21 – 27 Eylül", seed:SEED_DATA },
+    { id:"2026-09-28", label:"28 Eylül – 4 Ekim", seed:SEED_DATA_WEEK2 },
+    { id:"2026-10-05", label:"5 – 11 Ekim", seed:SEED_DATA_WEEK3 },
+    { id:"2026-10-12", label:"12 – 18 Ekim", seed:SEED_DATA_WEEK4 },
+    { id:"2026-10-19", label:"19 – 25 Ekim", seed:SEED_DATA_WEEK5 },
+    { id:"2026-10-26", label:"26 Ekim – 1 Kasım", seed:SEED_DATA_WEEK6 },
+    { id:"2026-11-02", label:"2 – 8 Kasım", seed:SEED_DATA_WEEK7 },
+    { id:"2026-11-09", label:"9 – 15 Kasım", seed:SEED_DATA_WEEK8 },
+    { id:"2026-11-16", label:"16 – 22 Kasım", seed:[], workshop:WORKSHOP_WEEK_KASIM },
+    { id:"2026-11-23", label:"23 – 29 Kasım", seed:SEED_DATA_WEEK9 },
+    { id:"2026-11-30", label:"30 Kasım – 6 Aralık", seed:SEED_DATA_WEEK10 }
+  ];
+  let currentWeekIndex = WEEKS.length - 1; // Sayfa her zaman en yeni haftayla açılır.
+  const STORAGE_PREFIX = 'turkce-gunlugum-cards-v2-';
+  // Koddaki kartlar değişince kayıt adı da otomatik değişir; elle v3, v4 yazmaya gerek kalmaz.
+  function seedHash(seed){
+    const str = JSON.stringify(seed); let h = 0;
+    for(let i = 0; i < str.length; i++){ h = (h * 31 + str.charCodeAt(i)) | 0; }
+    return (h >>> 0).toString(36);
+  }
+  const storageKey = weekId => {
+    const week = WEEKS.find(w => w.id === weekId);
+    return STORAGE_PREFIX + weekId + '-' + seedHash(week.seed);
+  };
+
+  // materialUrl üç şekilde yazılabilir:
+  //   "https://..."                                  → Materyalleri Gör linki doğrudan açar
+  //   ["https://...", "https://..."]                 → Materyalleri Gör menüsünde: Materyal 1, Materyal 2
+  //   [{ad:"Sunum", link:"https://..."}, {...}]      → menüde verdiğiniz adlar görünür
+  function materialsOf(group){
+    let list = group.materialUrl;
+    if(!Array.isArray(list)) list = [list];
+    list = list.filter(Boolean).map((m, i, all) => {
+      if(typeof m === 'string'){
+        return { ad: all.length === 1 ? 'Materyalleri Gör' : 'Materyal ' + (i + 1), link: m };
+      }
+      return { ad: m.ad || ('Materyal ' + (i + 1)), link: m.link };
+    });
+    return list.length ? list : [{ ad:'Materyalleri Gör', link:'https://materyalfabrikasi.github.io/' }];
+  }
+  // Tek link: düğme doğrudan açar. Birden fazla link: "Materyalleri Gör" tıklanınca linkler açılır menüde listelenir.
+  function materialsHtml(group){
+    const list = materialsOf(group);
+    if(list.length === 1){
+      return `<a class="materials-link" href="${list[0].link}" target="_blank" rel="noopener">Materyalleri Gör ↗</a>`;
+    }
+    const items = list.map(m => `<a href="${m.link}" target="_blank" rel="noopener">${m.ad} ↗</a>`).join('');
+    return `<div class="materials-wrap">
+      <button type="button" class="materials-link materials-toggle">Materyalleri Gör ▾</button>
+      <div class="materials-menu">${items}</div>
+    </div>`;
+  }
+  document.addEventListener('click', e => {
+    const toggle = e.target.closest('.materials-toggle');
+    document.querySelectorAll('.materials-wrap.open').forEach(w => {
+      if(!toggle || w !== toggle.parentElement) w.classList.remove('open');
+    });
+    if(toggle) toggle.parentElement.classList.toggle('open');
+  });
+
+  function materialsToText(group){
+    const raw = Array.isArray(group.materialUrl) ? group.materialUrl : [group.materialUrl];
+    return raw.filter(Boolean).map(m => typeof m === 'string' ? m : (m.ad ? m.ad + ' | ' + m.link : m.link)).join('\n');
+  }
+  function textToMaterials(text){
+    const items = text.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+      const bar = line.lastIndexOf('|');
+      if(bar === -1) return line;
+      const ad = line.slice(0, bar).trim(), link = line.slice(bar + 1).trim();
+      return ad ? { ad, link } : link;
+    });
+    if(items.length === 0) return 'https://materyalfabrikasi.github.io/';
+    return items.length === 1 ? items[0] : items;
+  }
+
+  const AGE_LABELS = {tohum:"Tohum", filiz:"Filiz", fidan:"Fidan", cinar:"Çınar"};
+
+  const cardsEl = document.getElementById('cards');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const weekTitleEl = document.getElementById('week-title');
+  const weekLedeEl = document.getElementById('week-lede');
+  const DEFAULT_LEDE = weekLedeEl.textContent.replace(/\s+/g, ' ').trim();
+  const prevWeekBtn = document.getElementById('prevWeekBtn');
+  const nextWeekBtn = document.getElementById('nextWeekBtn');
+  const fAge = document.getElementById('f-age');
+  const fLevel = document.getElementById('f-level');
+  const fGoal = document.getElementById('f-goal');
+  const fWords = document.getElementById('f-words');
+  const fUrl = document.getElementById('f-url');
+
+  let cards = [];
+  let editingId = null;
+  let nextId = 1;
+
+  function currentWeek(){ return WEEKS[currentWeekIndex]; }
+
+  function loadCards(){
+    const week = currentWeek();
+    try{
+      const raw = localStorage.getItem(storageKey(week.id));
+      if(raw){
+        cards = JSON.parse(raw);
+      } else {
+        cards = week.seed.map(c => ({...c, id: nextId++}));
+        saveCards();
+        return;
+      }
+    }catch(e){
+      cards = week.seed.map(c => ({...c, id: nextId++}));
+    }
+    nextId = cards.reduce((max,c) => Math.max(max, c.id||0), 0) + 1;
+  }
+
+  function saveCards(){
+    try{ localStorage.setItem(storageKey(currentWeek().id), JSON.stringify(cards)); }
+    catch(e){ console.error('Kaydetme başarısız oldu', e); }
+  }
+
+  function updateWeekUI(){
+    weekTitleEl.textContent = currentWeek().label + " arası neler yaptık?";
+    weekLedeEl.textContent = currentWeek().workshop
+      ? "Bu hafta derslerimize ara verdik ve atölyelerde buluştuk. Hangi atölyelerin yapıldığını aşağıda bulabilirsiniz."
+      : DEFAULT_LEDE;
+    prevWeekBtn.disabled = currentWeekIndex === 0;
+    nextWeekBtn.disabled = currentWeekIndex === WEEKS.length - 1;
+  }
+
+  function workshopHtml(w){
+    const items = w.items.map(it => `
+      <li>
+        <div>
+          <p class="w-name">${it.name}</p>
+          <span class="w-teacher">${it.teacher}</span>
+        </div>
+        <p class="w-desc">${it.desc || ''}</p>
+        <div class="w-dates">${it.dates.map(d => `<span>${d}</span>`).join('')}</div>
+      </li>`).join('');
+    return `<section class="workshop">
+      <div class="workshop-head">
+        <div class="tag">Ders yerine</div>
+        <h2>${w.title}</h2>
+        <p>${w.intro}</p>
+      </div>
+      <ul class="workshop-list">${items}</ul>
+      <div class="workshop-foot">
+        <a class="materials-link" href="${w.pageUrl}" target="_blank" rel="noopener">Atölye Sayfasını Gör ↗</a>
+      </div>
+    </section>`;
+  }
+
+  function render(){
+    cardsEl.innerHTML = '';
+    if(currentWeek().workshop){
+      cardsEl.innerHTML = workshopHtml(currentWeek().workshop);
+      return;
+    }
+    cards.forEach(group => {
+      const chips = group.words.map(w => `<span class="word-chip">${w}</span>`).join('');
+      const card = document.createElement('div');
+      card.className = `card ${group.age}`;
+      card.innerHTML = `
+        <div class="card-tools">
+          <button class="edit" title="Düzenle" data-id="${group.id}">✎</button>
+          <button class="delete" title="Sil" data-id="${group.id}">🗑</button>
+        </div>
+        <div class="badge-col">
+          <span class="age">${AGE_LABELS[group.age] || group.age}</span>
+          <span class="level">${group.level}</span>
+        </div>
+        <div class="body-cols">
+          <div class="col">
+            <p class="label">Bu Haftaki Hedefimiz</p>
+            <p class="goal">${group.goal}</p>
+          </div>
+          <div class="col">
+            <p class="label">Öğrendiğimiz Kelimeler / Kalıplar</p>
+            <div class="word-chips">${chips}</div>
+          </div>
+          <div class="col">
+            <p class="label">Ders İçerikleri</p>
+            ${materialsHtml(group)}
+          </div>
+        </div>
+      `;
+      cardsEl.appendChild(card);
+    });
+
+    cardsEl.querySelectorAll('.edit').forEach(btn => {
+      btn.addEventListener('click', () => openModal(parseInt(btn.dataset.id)));
+    });
+    cardsEl.querySelectorAll('.delete').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if(confirm('Bu kartı silmek istediğinize emin misiniz?')){
+          cards = cards.filter(c => c.id !== parseInt(btn.dataset.id));
+          saveCards();
+          render();
+        }
+      });
+    });
+  }
+
+  function goToWeek(index){
+    if(index < 0 || index >= WEEKS.length) return;
+    weekTitleEl.classList.add('is-switching');
+    cardsEl.classList.add('is-switching');
+    setTimeout(() => {
+      currentWeekIndex = index;
+      updateWeekUI();
+      loadCards();
+      render();
+      weekTitleEl.classList.remove('is-switching');
+      cardsEl.classList.remove('is-switching');
+    }, 160);
+  }
+
+  prevWeekBtn.addEventListener('click', () => goToWeek(currentWeekIndex - 1));
+  nextWeekBtn.addEventListener('click', () => goToWeek(currentWeekIndex + 1));
+
+  function openModal(id){
+    editingId = id || null;
+    if(id){
+      const c = cards.find(c => c.id === id);
+      modalTitle.textContent = 'Kartı Düzenle';
+      fAge.value = c.age;
+      fLevel.value = c.level;
+      fGoal.value = c.goal;
+      fWords.value = c.words.join(', ');
+      fUrl.value = materialsToText(c);
+    } else {
+      modalTitle.textContent = 'Yeni Kart Ekle';
+      fAge.value = 'tohum';
+      fLevel.value = '';
+      fGoal.value = '';
+      fWords.value = '';
+      fUrl.value = '';
+    }
+    modalBackdrop.classList.add('open');
+  }
+
+  function closeModal(){ modalBackdrop.classList.remove('open'); }
+
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) closeModal(); });
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    if(!fLevel.value.trim() || !fGoal.value.trim()){
+      alert('Lütfen en azından Seviye ve Hedef alanlarını doldurun.');
+      return;
+    }
+    const words = fWords.value.split(',').map(w => w.trim()).filter(Boolean);
+    if(editingId){
+      const c = cards.find(c => c.id === editingId);
+      c.age = fAge.value; c.level = fLevel.value.trim(); c.goal = fGoal.value.trim();
+      c.words = words; c.materialUrl = textToMaterials(fUrl.value);
+    } else {
+      cards.push({
+        id: nextId++, age: fAge.value, level: fLevel.value.trim(),
+        goal: fGoal.value.trim(), words, materialUrl: textToMaterials(fUrl.value)
+      });
+    }
+    saveCards();
+    render();
+    closeModal();
+  });
+
+  updateWeekUI();
+  loadCards();
+  render();
+</script>
+
+</body>
+</html>
